@@ -1,0 +1,19 @@
+- name: create ec2 instance and r53 records
+  hosts: local
+  connection: local
+  vars:
+    instances: ["redis","mongodb", "linux", "rabbitmq", "frontend",  "shipping", "payment"]
+    action: create
+    domain_name: daws92s.com
+  tasks:
+  - name: create ec2 instance
+    amazon.aws.ec2_instance:
+      name: roboshop-{{ item }}
+      image_id: "{{ image_id }}"
+      instance_typs: t3.micro
+      security_groups:
+      - roboshop-common
+      - "roboshop-{{ item }}"
+      region: us-east-1
+    loop: "{{ instances }}"
+    when: action == "create"
